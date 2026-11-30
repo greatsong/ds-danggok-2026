@@ -103,6 +103,8 @@
   // 3. 데이터 레이어 (데모 / 실제 공통 인터페이스)
   // ---------------------------------------------------------
   let appsCache = []; // 실제 모드에서 feedback을 합쳐 캐싱
+  const appColumns = "id,created_at,class_id,assignment,team_name,members,url,description,likes";
+  const feedbackColumns = "app_id,created_at,nickname,content";
 
   async function loadApps() {
     if (!useSupabase) {
@@ -112,13 +114,13 @@
     }
     const { data: apps, error: appsErr } = await supabaseClient
       .from("apps")
-      .select("*")
+      .select(appColumns)
       .order("created_at", { ascending: false });
     if (appsErr) throw appsErr;
 
     const { data: fbRows, error: fbErr } = await supabaseClient
       .from("feedback")
-      .select("*")
+      .select(feedbackColumns)
       .order("created_at", { ascending: true });
     if (fbErr) throw fbErr;
 
@@ -151,7 +153,7 @@
     const { data, error } = await supabaseClient
       .from("apps")
       .insert([payload])
-      .select()
+      .select(appColumns)
       .single();
     if (error) throw error;
     data.feedback = [];
